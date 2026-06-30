@@ -143,13 +143,13 @@ impl Default for PageSize {
 /// assert!(doc.validate().is_ok());
 /// ```
 ///
-/// ## Construction with [`page_margins_with`][crate::SectionProperties::page_margins_with]
+/// ## Construction with [`update_page_margins`][crate::SectionProperties::update_page_margins]
 ///
 /// ```
 /// use docx_basic::{Docx, Inches, SectionProperties};
 ///
 /// let doc = Docx::new().section(
-///     SectionProperties::new().page_margins_with(|margins| margins.top(Inches(1.0)))
+///     SectionProperties::new().update_page_margins(|margins| margins.top(Inches(1.0)))
 /// );
 /// assert!(doc.validate().is_ok());
 /// ```
@@ -353,7 +353,7 @@ impl SectionProperties {
 
     /// Sets the page margins
     ///
-    /// Generally you will want to use [`page_margins_with`][Self::page_margins_with] instead.
+    /// Generally you will want to use [`update_page_margins`][Self::update_page_margins] instead.
     ///
     /// # Examples
     ///
@@ -376,9 +376,7 @@ impl SectionProperties {
 
     /// Sets the page margins using a builder pattern
     ///
-    /// Note that, in contrast to other `*_with` methods, this method does not
-    /// replace the existing [`PageMargins`] instance; it applies the function
-    /// to the current margins.
+    /// Any existing margins are retained unless overwritten by the builder function.
     ///
     /// # Examples
     ///
@@ -387,12 +385,12 @@ impl SectionProperties {
     ///
     /// let doc = Docx::new().section(
     ///     SectionProperties::new()
-    ///         .page_margins_with(|m| m.left(Inches(2.0)))
+    ///         .update_page_margins(|m| m.left(Inches(2.0)))
     /// );
     /// assert!(doc.validate().is_ok());
     /// ```
     #[must_use]
-    pub fn page_margins_with<F>(self, func: F) -> Self
+    pub fn update_page_margins<F>(self, func: F) -> Self
     where
         F: FnOnce(PageMargins) -> PageMargins,
     {
@@ -503,7 +501,7 @@ mod tests {
     fn page_margins_with_applies_to_existing_margins() {
         let section = SectionProperties::new()
             .page_margins(PageMargins::all(Twips(100)))
-            .page_margins_with(|m| m.top(Twips(200)));
+            .update_page_margins(|m| m.top(Twips(200)));
 
         assert_eq!(section.page_margins.top, Twips(200));
         assert_eq!(section.page_margins.right, Twips(100));

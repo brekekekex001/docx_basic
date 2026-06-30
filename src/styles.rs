@@ -135,7 +135,7 @@ impl StyleCollection {
 
     /// Sets the document default paragraph properties using a builder function
     ///
-    /// Existing default properties are discarded and replaced.
+    /// Existing default properties are retained unless overridden by the builder function.
     ///
     /// # Examples
     ///
@@ -148,11 +148,12 @@ impl StyleCollection {
     ///     );
     /// ```
     #[must_use]
-    pub fn default_paragraph_properties_with<F>(self, func: F) -> Self
+    pub fn default_paragraph_properties_with<F>(mut self, func: F) -> Self
     where
         F: FnOnce(ParagraphProperties) -> ParagraphProperties,
     {
-        self.default_paragraph_properties(func(ParagraphProperties::new()))
+        self.default_paragraph_properties = func(self.default_paragraph_properties);
+        self
     }
 
     /// Sets the document default run properties
@@ -178,7 +179,7 @@ impl StyleCollection {
 
     /// Sets the document default run properties using a builder function
     ///
-    /// Existing default properties are discarded and replaced.
+    /// Existing properties are kept unless overridden by the builder function.
     ///
     /// # Examples
     ///
@@ -188,15 +189,17 @@ impl StyleCollection {
     /// let doc = Docx::new().styles(
     ///     StyleCollection::empty()
     ///         .default_run_properties_with(|props| props.bold(true))
+    ///         .default_run_properties_with(|props| props.italic(true))
     /// );
     /// assert!(doc.validate().is_ok());
     /// ```
     #[must_use]
-    pub fn default_run_properties_with<F>(self, func: F) -> Self
+    pub fn default_run_properties_with<F>(mut self, func: F) -> Self
     where
         F: FnOnce(RunProperties) -> RunProperties,
     {
-        self.default_run_properties(func(RunProperties::new()))
+        self.default_run_properties = func(self.default_run_properties);
+        self
     }
 
     pub(crate) fn has_paragraph_style(&self, id: &str) -> bool {
@@ -388,6 +391,9 @@ impl ParagraphStyle {
 
     /// Sets paragraph properties for this style using a builder function
     ///
+    /// Any existing properties are retained unless overwritten by the builder
+    /// function.
+    ///
     /// # Examples
     ///
     /// ```
@@ -399,14 +405,18 @@ impl ParagraphStyle {
     /// );
     /// ```
     #[must_use]
-    pub fn paragraph_properties_with<F>(self, func: F) -> Self
+    pub fn paragraph_properties_with<F>(mut self, func: F) -> Self
     where
         F: FnOnce(ParagraphProperties) -> ParagraphProperties,
     {
-        self.paragraph_properties(func(ParagraphProperties::new()))
+        self.paragraph_properties = func(self.paragraph_properties);
+        self
     }
 
     /// Sets run properties for this style using a builder function
+    ///
+    /// Any existing properties are retained unless overwritten by the builder
+    /// function.
     ///
     /// # Examples
     ///
@@ -421,11 +431,12 @@ impl ParagraphStyle {
     /// );
     /// ```
     #[must_use]
-    pub fn run_properties_with<F>(self, func: F) -> Self
+    pub fn run_properties_with<F>(mut self, func: F) -> Self
     where
         F: FnOnce(RunProperties) -> RunProperties,
     {
-        self.run_properties(func(RunProperties::new()))
+        self.run_properties = func(self.run_properties);
+        self
     }
 }
 
@@ -543,7 +554,7 @@ impl CharacterStyle {
 
     /// Uses a function to set the run properties of this style
     ///
-    /// Any existing run properties are discarded
+    /// Existing run properties are retained unless overwritten by the builder function.
     ///
     /// # Examples
     ///
@@ -557,11 +568,12 @@ impl CharacterStyle {
     /// assert!(doc.validate().is_ok());
     /// ```
     #[must_use]
-    pub fn run_properties_with<F>(self, func: F) -> Self
+    pub fn run_properties_with<F>(mut self, func: F) -> Self
     where
         F: FnOnce(RunProperties) -> RunProperties,
     {
-        self.run_properties(func(RunProperties::new()))
+        self.run_properties = func(self.run_properties);
+        self
     }
 }
 

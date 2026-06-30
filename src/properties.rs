@@ -470,6 +470,8 @@ impl ParagraphProperties {
 
     /// Sets paragraph indentation using a builder function
     ///
+    /// Existing indentation is retained unless overwritten by the builder function.
+    ///
     /// # Examples
     ///
     /// ```
@@ -484,11 +486,12 @@ impl ParagraphProperties {
     /// assert!(doc.validate().is_ok());
     /// ```
     #[must_use]
-    pub fn indent_with<F>(self, func: F) -> Self
+    pub fn indent_with<F>(mut self, func: F) -> Self
     where
         F: FnOnce(Indent) -> Indent,
     {
-        self.indent(func(Indent::new()))
+        self.indent = Some(func(self.indent.unwrap_or_default()));
+        self
     }
 
     /// Sets paragraph spacing
@@ -517,7 +520,7 @@ impl ParagraphProperties {
 
     /// Sets paragraph spacing using a builder function
     ///
-    /// A new spacing struct is created and then passed to the function for modification.
+    /// Existing spacing is retained unless overwritten by the builder function.
     ///
     /// # Examples
     ///
@@ -535,11 +538,12 @@ impl ParagraphProperties {
     /// assert!(doc.validate().is_ok());
     /// ```
     #[must_use]
-    pub fn spacing_with<F>(self, func: F) -> Self
+    pub fn spacing_with<F>(mut self, func: F) -> Self
     where
         F: FnOnce(Spacing) -> Spacing,
     {
-        self.spacing(func(Spacing::new()))
+        self.spacing = Some(func(self.spacing.unwrap_or_default()));
+        self
     }
 
     /// Adds a tab stop
