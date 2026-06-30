@@ -52,6 +52,10 @@ pub enum DocxError {
     #[error("style ID is used by both a paragraph style and a character style: {0}")]
     DuplicateStyleId(String),
 
+    /// An invalid color string was encountered
+    #[error("invalid color: {0}")]
+    InvalidColor(String),
+
     /// The document is structurally invalid
     #[error("invalid document: {0}")]
     InvalidDocument(String),

@@ -5,7 +5,7 @@ mod tests;
 mod writer;
 
 use crate::{
-    Block, CharacterStyle, DocxError, Paragraph, ParagraphStyle, Result, SectionProperties,
+    Block, CharacterStyle, Color, DocxError, Paragraph, ParagraphStyle, Result, SectionProperties,
     StyleCollection,
 };
 use metadata::Metadata;
@@ -364,6 +364,10 @@ impl Docx {
             {
                 return Err(DocxError::UndeclaredNextParagraphStyle(next.clone()));
             }
+
+            if let Some(color) = &style.run_properties.color {
+                validate_color(color)?;
+            }
         }
 
         for style in &self.styles.character_styles {
@@ -371,6 +375,10 @@ impl Docx {
                 && !self.styles.has_character_style(base)
             {
                 return Err(DocxError::UndeclaredBaseCharacterStyle(base.clone()));
+            }
+
+            if let Some(color) = &style.run_properties.color {
+                validate_color(color)?;
             }
         }
 
@@ -420,6 +428,19 @@ impl Docx {
 
         Ok(())
     }
+}
+
+fn validate_color(color: &Color) -> Result<()> {
+    let color_raw = color.as_str();
+    if color_raw.len() != 6 {
+        return Err(DocxError::InvalidColor(color_raw.to_string()));
+    }
+    for c in color_raw.chars() {
+        if !c.is_ascii_hexdigit() {
+            return Err(DocxError::InvalidColor(color_raw.to_string()));
+        }
+    }
+    Ok(())
 }
 
 impl Default for Docx {

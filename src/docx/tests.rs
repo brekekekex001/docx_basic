@@ -1,7 +1,7 @@
 #[allow(clippy::unwrap_used)]
 #[cfg(test)]
 pub mod test {
-    use crate::{Docx, DocxError, PageSize, Paragraph, SectionProperties, StyleCollection};
+    use crate::{Color, Docx, DocxError, PageSize, Paragraph, SectionProperties, StyleCollection};
 
     #[test]
     fn docx_builds_correctly() {
@@ -131,6 +131,73 @@ pub mod test {
         let doc = Docx::new().paragraph(Paragraph::new().style("Normal").push_text("Hello"));
 
         assert!(doc.validate().is_ok());
+    }
+
+    #[test]
+    fn paragraph_style_color_validates() {
+        let doc = Docx::new().paragraph_style_with("body", |style| {
+            style.run_properties_with(|props| props.color(Color::rgb("FF0000")))
+        });
+
+        assert!(doc.validate().is_ok());
+    }
+
+    #[test]
+    fn paragraph_style_color_fails_validation() {
+        let doc = Docx::new().paragraph_style_with("body", |style| {
+            style.run_properties_with(|props| props.color(Color::rgb("GF0000")))
+        });
+
+        assert!(matches!(doc.validate(), Err(DocxError::InvalidColor(color)) if color == "GF0000"));
+    }
+
+    #[test]
+    fn paragraph_style_color_length_fails_validation() {
+        let doc = Docx::new().paragraph_style_with("body", |style| {
+            style.run_properties_with(|props| props.color(Color::rgb("FF00000")))
+        });
+
+        assert!(
+            matches!(doc.validate(), Err(DocxError::InvalidColor(color)) if color == "FF00000")
+        );
+    }
+
+    #[test]
+    fn paragraph_style_color_name_fails_validation() {
+        let doc = Docx::new().paragraph_style_with("body", |style| {
+            style.run_properties_with(|props| props.color(Color::rgb("red")))
+        });
+
+        assert!(matches!(doc.validate(), Err(DocxError::InvalidColor(color)) if color == "red"));
+    }
+
+    #[test]
+    fn run_style_color_fails_validation() {
+        let doc = Docx::new().paragraph_style_with("body", |style| {
+            style.run_properties_with(|props| props.color(Color::rgb("GF0000")))
+        });
+
+        assert!(matches!(doc.validate(), Err(DocxError::InvalidColor(color)) if color == "GF0000"));
+    }
+
+    #[test]
+    fn run_style_color_validates() {
+        let doc = Docx::new().character_style_with("FF0000", |style| {
+            style.run_properties_with(|props| props.color(Color::rgb("FF0000")))
+        });
+
+        assert!(doc.validate().is_ok());
+    }
+
+    #[test]
+    fn color_leading_hash_invalidates() {
+        let doc = Docx::new().character_style_with("FF0000", |style| {
+            style.run_properties_with(|props| props.color(Color::rgb("#FF0000")))
+        });
+
+        assert!(
+            matches!(doc.validate(), Err(DocxError::InvalidColor(color)) if color == "#FF0000")
+        );
     }
 
     #[test]
