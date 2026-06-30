@@ -1,12 +1,14 @@
+mod metadata;
 mod parts;
 #[cfg(test)]
 mod tests;
 mod writer;
 
 use crate::{
-    Block, CharacterStyle, DocxError, Metadata, Paragraph, ParagraphStyle, Result,
-    SectionProperties, StyleCollection,
+    Block, CharacterStyle, DocxError, Paragraph, ParagraphStyle, Result, SectionProperties,
+    StyleCollection,
 };
+use metadata::Metadata;
 
 /// A DOCX document
 ///

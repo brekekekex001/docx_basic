@@ -68,7 +68,6 @@
 mod document;
 mod docx;
 mod error;
-mod metadata;
 mod paragraph;
 mod properties;
 mod run;
@@ -80,7 +79,6 @@ mod xml_writer;
 pub use crate::document::Block;
 pub use crate::docx::Docx;
 pub use crate::error::{DocxError, Result};
-pub use crate::metadata::Metadata;
 pub use crate::paragraph::Paragraph;
 pub use crate::properties::*;
 pub use crate::run::{Run, RunChild};

@@ -1,5 +1,6 @@
+use crate::docx::metadata::Metadata;
 use crate::{
-    Block, Docx, Metadata, Paragraph, Result,
+    Block, Docx, Paragraph, Result,
     docx::parts::{
         app_properties_xml, content_types_xml, document_relationships_xml, root_relationships_xml,
         settings_xml,
