@@ -66,7 +66,7 @@ fn main() -> docx_basic::Result<()> {
                 .name("Heading 1")
                 .run_properties_with(|run| {
                     run.bold(true)
-                        .font("Lato")
+                        .font("Times New Roman")
                         .size(Points(18.0))
                         .color(Color::rgb("A00000"))
                 })
@@ -74,11 +74,47 @@ fn main() -> docx_basic::Result<()> {
         .paragraph_style_with("body", |style| {
             style
                 .name("Body")
-                .run_properties_with(|run| run.font("Lato").size(Points(12.0)))
+                .run_properties_with(|run| run.font("Arial").size(Points(12.0)))
         })
         .paragraph_with(|p| p.style("h1").push_text("Hello"))
         .paragraph_with(|p| p.style("body").push_text("This paragraph uses the body style."))
         .write_file("styled.docx")?;
+
+    Ok(())
+}
+```
+
+## Character styles
+
+Character styles define reusable run-level formatting for inline text. Declare them on the document, then reference them from individual runs.
+
+```rust
+use docx_basic::{Color, Docx, Points};
+
+fn main() -> docx_basic::Result<()> {
+    Docx::new()
+        .character_style_with("emphasis", |style| {
+            style
+                .name("Emphasis")
+                .run_properties_with(|run| run.italic(true))
+        })
+        .character_style_with("code", |style| {
+            style
+                .name("Code")
+                .run_properties_with(|run| {
+                    run.font("Courier New")
+                        .size(Points(10.0))
+                        .color(Color::rgb("333333"))
+                })
+        })
+        .paragraph_with(|p| {
+            p.push_text("Use ")
+                .run_with(|r| r.style("emphasis").push_text("character styles"))
+                .push_text(" for inline formatting, including ")
+                .run_with(|r| r.style("code").push_text("code-like text"))
+                .push_text(".")
+        })
+        .write_file("character-styles.docx")?;
 
     Ok(())
 }
@@ -103,6 +139,53 @@ fn main() -> docx_basic::Result<()> {
             })
         })
         .write_file("runs.docx")?;
+
+    Ok(())
+}
+```
+
+## Paragraph properties
+
+Paragraph-level formatting is defined in paragraph styles. You can configure alignment, indentation, spacing, tab stops, keep-with-next, and page-break-before behavior.
+
+Paragraphs can also be styled with character styles.
+
+```rust
+use docx_basic::{Alignment, Docx, Inches, LineSpacing, Points, TabStop};
+
+fn main() -> docx_basic::Result<()> {
+    Docx::new()
+        .paragraph_style_with("heading", |style| {
+            style
+                .name("Heading")
+                .paragraph_properties_with(|paragraph| {
+                    paragraph
+                        .alignment(Alignment::Center)
+                        .spacing_with(|spacing| spacing.before(Points(12.0)).after(Points(6.0)))
+                        .keep_next(true)
+                })
+                .run_properties_with(|run| {
+                    run.bold(true)
+                })
+        })
+        .paragraph_style_with("body", |style| {
+            style
+                .name("Body")
+                .paragraph_properties_with(|paragraph| {
+                    paragraph
+                        .indent_with(|indent| indent.start(Inches(0.25)).first_line(Inches(0.25)))
+                        .spacing_with(|spacing| {
+                            spacing
+                                .after(Points(6.0))
+                                .line_spacing(LineSpacing::multiple(1.15))
+                        })
+                        .tab_stop(TabStop::left(Inches(2.0)))
+                })
+        })
+        .paragraph_with(|p| p.style("heading").push_text("Paragraph formatting"))
+        .paragraph_with(|p| p.style("body").push_text("Indented body text with spacing."))
+        .paragraph_with(|p| p.page_break_before().style("heading").push_text("New page"))
+        .write_file("paragraph-properties.docx")?;
 
     Ok(())
 }
@@ -133,19 +216,30 @@ fn main() -> docx_basic::Result<()> {
 }
 ```
 
-## Document defaults
+## Document defaults and reusable styles
 
-You can set default paragraph and run properties through a custom `StyleCollection`.
+You can set document-wide defaults through a custom `StyleCollection`, then add reusable paragraph and character styles on top.
 
 ```rust
-use docx_basic::{Docx, Points, StyleCollection};
+use docx_basic::{Color, Docx, ParagraphStyle, Points, StyleCollection};
 
 fn main() -> docx_basic::Result<()> {
     let styles = StyleCollection::new()
-        .default_run_properties_with(|run| run.font("Lato").size(Points(12.0)));
+        .default_run_properties_with(|run| run.font("Lato").size(Points(12.0)))
+        .paragraph_style(
+            ParagraphStyle::new("subtitle")
+                .name("Subtitle")
+                .run_properties_with(|run| {
+                    run.italic(true)
+                        .size(Points(14.0))
+                        .color(Color::rgb("555555"))
+                }),
+        );
 
     Docx::new()
         .styles(styles)
+        .title("Reusable styles")
+        .paragraph_with(|p| p.style("subtitle").push_text("A reusable subtitle style"))
         .paragraph("This paragraph uses the document default run properties.")
         .write_file("defaults.docx")?;
 
