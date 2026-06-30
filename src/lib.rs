@@ -63,7 +63,7 @@
 //!
 //! Conversions into native WordprocessingML units use [`From`] / [`Into`].
 //! Values that are not meaningful document measurements, such as `NaN`
-//! or infinity, are allowed to panic during conversion.
+//! or infinity, will panic during conversion.
 
 mod document;
 mod docx;
