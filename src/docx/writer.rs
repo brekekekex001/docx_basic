@@ -19,9 +19,20 @@ impl Docx {
     ///
     /// This validates and builds the document automatically.
     ///
+    /// For more details on validation, see [`Docx::validate`].
+    ///
     /// # Errors
     ///
     /// If the document is invalid, this will return [`crate::DocxError`].
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use docx_basic::Docx;
+    ///
+    /// let doc = Docx::new();
+    /// assert!(doc.write_file("output.docx").is_ok());
+    /// ```
     pub fn write_file<P: AsRef<Path>>(&self, path: P) -> Result<()> {
         self.validate()?;
 
@@ -35,10 +46,23 @@ impl Docx {
     /// This is useful for tests and for callers who want to write to an
     /// in-memory buffer.
     ///
+    /// For more details on validation, see [`Docx::validate`].
+    ///
     /// # Errors
     ///
     /// Returns an error if validation fails, if XML serialization fails, or if
     /// the ZIP package cannot be written.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Docx;
+    /// use std::io::Cursor;
+    ///
+    /// let doc = Docx::new();
+    /// let mut output = Cursor::new(Vec::new());
+    /// assert!(doc.write_writer(&mut output).is_ok());
+    /// ```
     pub fn write_writer<W: Write + Seek>(&self, output: W) -> Result<()> {
         self.validate()?;
 

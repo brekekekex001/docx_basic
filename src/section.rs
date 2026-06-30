@@ -17,6 +17,18 @@ pub enum PageOrientation {
 }
 
 /// Page size
+///
+/// Page size is calculated in twips (1/20th of a point). It is usually more
+/// convenient to use [`Inches`][crate::Inches] or [`Mm`][crate::Mm] instead, or
+/// to use the predefined [`a4`][Self::a4] and [`a5`][Self::a5] methods.
+///
+/// # Examples
+///
+/// ```
+/// use docx_basic::PageSize;
+///
+/// let size = PageSize::a4();
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PageSize {
     pub(crate) width: Twips,
@@ -26,6 +38,16 @@ pub struct PageSize {
 
 impl PageSize {
     /// Creates a custom page size
+    ///
+    /// Page size is calculated in twips (1/20th of a point).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Inches, PageSize};
+    ///
+    /// let size = PageSize::new(Inches(8.5), Inches(11.0));
+    /// ```
     pub fn new(width: impl Into<Twips>, height: impl Into<Twips>) -> Self {
         Self {
             width: width.into(),
@@ -35,18 +57,36 @@ impl PageSize {
     }
 
     /// A4 page size
+    ///
+    /// ```
+    /// use docx_basic::PageSize;
+    ///
+    /// let size = PageSize::a4();
+    /// ```
     #[must_use]
     pub fn a4() -> Self {
         Self::new(Twips(11906), Twips(16838))
     }
 
     /// A5 page size
+    ///
+    /// ```
+    /// use docx_basic::PageSize;
+    ///
+    /// let size = PageSize::a5();
+    /// ```
     #[must_use]
     pub fn a5() -> Self {
         Self::new(Twips(8391), Twips(11906))
     }
 
     /// Sets portrait orientation
+    ///
+    /// ```
+    /// use docx_basic::PageSize;
+    ///
+    /// let size = PageSize::a4().portrait();
+    /// ```
     #[must_use]
     pub fn portrait(mut self) -> Self {
         if self.orientation == PageOrientation::Landscape {
@@ -57,6 +97,12 @@ impl PageSize {
     }
 
     /// Sets landscape orientation
+    ///
+    /// ```
+    /// use docx_basic::PageSize;
+    ///
+    /// let size = PageSize::a4().landscape();
+    /// ```
     #[must_use]
     pub fn landscape(mut self) -> Self {
         if self.orientation == PageOrientation::Portrait {
@@ -78,6 +124,35 @@ impl Default for PageSize {
 }
 
 /// Page margins
+///
+/// Page margins are specified in twips (1/20th of a point), but it is
+/// usually more convenient to construct these with [`Inches`][`crate::Inches`]
+/// or [`Mm`][`crate::Mm`].
+///
+/// # Examples
+///
+/// ## Manual construction
+/// ```
+/// use docx_basic::{Docx, Inches, PageMargins, SectionProperties};
+///
+/// let doc = Docx::new().section(
+///     SectionProperties::new().page_margins(
+///         PageMargins::new(Inches(1.0), Inches(1.5), Inches(2.0), Inches(1.5))
+///     )
+/// );
+/// assert!(doc.validate().is_ok());
+/// ```
+///
+/// ## Construction with [`page_margins_with`][crate::SectionProperties::page_margins_with]
+///
+/// ```
+/// use docx_basic::{Docx, Inches, SectionProperties};
+///
+/// let doc = Docx::new().section(
+///     SectionProperties::new().page_margins_with(|margins| margins.top(Inches(1.0)))
+/// );
+/// assert!(doc.validate().is_ok());
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PageMargins {
     pub(crate) top: Twips,
@@ -88,6 +163,14 @@ pub struct PageMargins {
 
 impl PageMargins {
     /// Creates page margins
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Inches, PageMargins};
+    ///
+    /// let margins = PageMargins::new(Inches(1.0), Inches(1.5), Inches(2.0), Inches(1.5));
+    /// ```
     pub fn new(
         top: impl Into<Twips>,
         right: impl Into<Twips>,
@@ -103,6 +186,12 @@ impl PageMargins {
     }
 
     /// Creates equal margins on all sides
+    ///
+    /// ```
+    /// use docx_basic::{Inches, PageMargins};
+    ///
+    /// let margins = PageMargins::all(Inches(2.0));
+    /// ```
     pub fn all(value: impl Into<Twips> + Copy) -> Self {
         Self::new(value, value, value, value)
     }
@@ -178,6 +267,15 @@ impl Default for PageMargins {
 /// Section-level document properties
 ///
 /// v0.1 supports a single section only.
+///
+/// # Examples
+///
+/// ```
+/// use docx_basic::{Docx, PageSize, SectionProperties};
+///
+/// let doc = Docx::new().section(SectionProperties::default().page_size(PageSize::a4()));
+/// assert!(doc.validate().is_ok());
+/// ````
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct SectionProperties {
     pub(crate) page_size: PageSize,
@@ -224,12 +322,29 @@ impl WriteXml for SectionProperties {
 
 impl SectionProperties {
     /// Creates default section properties
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::SectionProperties;
+    ///
+    /// let props = SectionProperties::new();
+    /// ```
     #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
 
     /// Sets the page size
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Docx, PageSize, SectionProperties};
+    ///
+    /// let doc = Docx::new().section(SectionProperties::new().page_size(PageSize::a5()));
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn page_size(mut self, page_size: PageSize) -> Self {
         self.page_size = page_size;
@@ -237,6 +352,22 @@ impl SectionProperties {
     }
 
     /// Sets the page margins
+    ///
+    /// Generally you will want to use [`page_margins_with`][Self::page_margins_with] instead.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Docx, Inches, PageMargins, SectionProperties};
+    ///
+    /// let doc = Docx::new().section(
+    ///     SectionProperties::new()
+    ///         .page_margins(
+    ///             PageMargins::default().left(Inches(2.0)),
+    ///         )
+    /// );
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn page_margins(mut self, margins: PageMargins) -> Self {
         self.page_margins = margins;
@@ -248,6 +379,18 @@ impl SectionProperties {
     /// Note that, in contrast to other `*_with` methods, this method does not
     /// replace the existing [`PageMargins`] instance; it applies the function
     /// to the current margins.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Docx, Inches, SectionProperties};
+    ///
+    /// let doc = Docx::new().section(
+    ///     SectionProperties::new()
+    ///         .page_margins_with(|m| m.left(Inches(2.0)))
+    /// );
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn page_margins_with<F>(self, func: F) -> Self
     where

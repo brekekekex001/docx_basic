@@ -12,6 +12,19 @@ use xml::writer::{EventWriter, XmlEvent};
 /// `StyleCollection::new()` includes the default styles required for a simple document.
 /// The `StyleCollection::empty()` constructor provides a completely empty style collection
 /// for callers who want full control.
+///
+/// Both character styles and paragraph styles are supported.
+///
+/// # Examples
+///
+/// ```
+/// use docx_basic::{Docx, StyleCollection};
+///
+/// let collection = StyleCollection::new();
+/// let doc = Docx::new().styles(collection);
+///
+/// assert!(doc.validate().is_ok());
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StyleCollection {
     pub(crate) paragraph_styles: Vec<ParagraphStyle>,
@@ -22,6 +35,16 @@ pub struct StyleCollection {
 
 impl StyleCollection {
     /// Creates a style collection with sensible defaults
+    ///
+    /// This collection includes the default paragraph style "Normal" and no character styles.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::StyleCollection;
+    ///
+    /// let collection = StyleCollection::new();
+    /// ```
     #[must_use]
     pub fn new() -> Self {
         Self {
@@ -33,6 +56,16 @@ impl StyleCollection {
     }
 
     /// Creates an empty style collection
+    ///
+    /// This collection has no paragraph or character styles, and default properties are empty.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::StyleCollection;
+    ///
+    /// let collection = StyleCollection::empty();
+    /// ```
     #[must_use]
     pub fn empty() -> Self {
         Self {
@@ -44,6 +77,18 @@ impl StyleCollection {
     }
 
     /// Adds a paragraph style
+    ///
+    /// Generally you will want to use [`Docx::paragraph_style`][crate::Docx::paragraph_style]
+    /// or [`Docx::paragraph_style_with`][crate::Docx::paragraph_style_with] instead.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{StyleCollection, ParagraphStyle};
+    ///
+    /// let collection = StyleCollection::empty()
+    ///     .paragraph_style(ParagraphStyle::new("h1"));
+    /// ```
     #[must_use]
     pub fn paragraph_style(mut self, style: ParagraphStyle) -> Self {
         self.paragraph_styles.push(style);
@@ -51,6 +96,18 @@ impl StyleCollection {
     }
 
     /// Adds a character style
+    ///
+    /// Generally you will want to use [`Docx::character_style`][crate::Docx::character_style]
+    /// or [`Docx::character_style_with`][crate::Docx::character_style_with] instead.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{CharacterStyle, StyleCollection};
+    ///
+    /// let collection = StyleCollection::empty()
+    ///     .character_style(CharacterStyle::new("emphasis"));
+    /// ```
     #[must_use]
     pub fn character_style(mut self, style: CharacterStyle) -> Self {
         self.character_styles.push(style);
@@ -58,6 +115,18 @@ impl StyleCollection {
     }
 
     /// Sets the document default paragraph properties
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Alignment, ParagraphProperties, StyleCollection};
+    ///
+    /// let collection = StyleCollection::empty()
+    ///     .default_paragraph_properties(
+    ///         ParagraphProperties::new()
+    ///             .alignment(Alignment::Justified)
+    ///     );
+    /// ```
     #[must_use]
     pub fn default_paragraph_properties(mut self, properties: ParagraphProperties) -> Self {
         self.default_paragraph_properties = properties;
@@ -65,6 +134,22 @@ impl StyleCollection {
     }
 
     /// Sets the document default paragraph properties using a builder function
+    ///
+    /// Existing default properties are discarded and replaced.
+    ///
+    /// Generally you will prefer to use [`default_paragraph_properties_with`][Self::default_paragraph_properties_with]
+    /// instead.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Alignment, StyleCollection};
+    ///
+    /// let collection = StyleCollection::empty()
+    ///     .default_paragraph_properties_with(
+    ///         |props| props.alignment(Alignment::Justified)
+    ///     );
+    /// ```
     #[must_use]
     pub fn default_paragraph_properties_with<F>(self, func: F) -> Self
     where
@@ -74,6 +159,20 @@ impl StyleCollection {
     }
 
     /// Sets the document default run properties
+    ///
+    /// Existing default properties are discarded and replaced.
+    ///
+    /// Generally you will prefer to use [`default_run_properties_with`][Self::default_run_properties_with]
+    /// instead.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{RunProperties, StyleCollection};
+    ///
+    /// let collection = StyleCollection::empty()
+    ///     .default_run_properties(RunProperties::new().bold(true));
+    /// ```
     #[must_use]
     pub fn default_run_properties(mut self, properties: RunProperties) -> Self {
         self.default_run_properties = properties;
@@ -81,6 +180,20 @@ impl StyleCollection {
     }
 
     /// Sets the document default run properties using a builder function
+    ///
+    /// Existing default properties are discarded and replaced.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Docx, StyleCollection};
+    ///
+    /// let doc = Docx::new().styles(
+    ///     StyleCollection::empty()
+    ///         .default_run_properties_with(|props| props.bold(true))
+    /// );
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn default_run_properties_with<F>(self, func: F) -> Self
     where
@@ -109,6 +222,41 @@ impl Default for StyleCollection {
 /// Paragraph styles may contain both paragraph properties and run properties.
 /// This mirrors WordprocessingML: a paragraph style can define the shape of the
 /// paragraph and the default formatting of runs inside it.
+///
+/// # Examples
+///
+/// ## Manual construction
+/// ```
+/// use docx_basic::{Alignment, Docx, ParagraphStyle};
+///
+/// let style = ParagraphStyle::new("Heading1")
+///     .name("Heading 1")
+///     .paragraph_properties_with(|props| {
+///         props.alignment(Alignment::Center)
+///     })
+///     .run_properties_with(|props| {
+///         props.bold(true)
+///     });
+/// let doc = Docx::new().paragraph_style(style);
+/// assert!(doc.validate().is_ok());
+/// ```
+/// ## Using the builder pattern
+/// ```
+/// use docx_basic::{Alignment, Docx};
+///
+/// let doc = Docx::new()
+///     .paragraph_style_with("Heading1", |style| {
+///         style
+///             .name("Heading 1")
+///             .paragraph_properties_with(|props| {
+///                 props.alignment(Alignment::Center)
+///             })
+///             .run_properties_with(|props| {
+///                 props.bold(true)
+///             })
+///     });
+/// assert!(doc.validate().is_ok());
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParagraphStyle {
     pub(crate) id: String,
@@ -122,7 +270,15 @@ pub struct ParagraphStyle {
 impl ParagraphStyle {
     /// Creates a paragraph style with the given style ID
     ///
-    /// Style IDs are not validated at construction time.
+    /// As of v0.1, style IDs are not validated at construction time.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::ParagraphStyle;
+    ///
+    /// let style = ParagraphStyle::new("Heading1");
+    /// ```
     #[must_use]
     pub fn new(id: impl Into<String>) -> Self {
         Self {
@@ -138,6 +294,14 @@ impl ParagraphStyle {
     /// Sets the human-readable style name
     ///
     /// This is the value that is displayed in word processors in menus.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::ParagraphStyle;
+    ///
+    /// let style = ParagraphStyle::new("Heading1").name("Heading 1");
+    /// ```
     #[must_use]
     pub fn name(mut self, name: impl Into<String>) -> Self {
         self.name = Some(name.into());
@@ -150,6 +314,15 @@ impl ParagraphStyle {
     /// the base style.
     ///
     /// The referenced style is validated when the document is built or written.
+    /// See [`Docx::validate`][crate::Docx::validate].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::ParagraphStyle;
+    ///
+    /// let style = ParagraphStyle::new("Heading1").based_on("Heading2");
+    /// ```
     #[must_use]
     pub fn based_on(mut self, style_id: impl Into<String>) -> Self {
         self.based_on = Some(style_id.into());
@@ -160,6 +333,14 @@ impl ParagraphStyle {
     ///
     /// This affects the style a word processor will choose when a user presses
     /// Enter after a paragraph using this style.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::ParagraphStyle;
+    ///
+    /// let style = ParagraphStyle::new("Heading1").next("Heading2");
+    /// ```
     #[must_use]
     pub fn next(mut self, style_id: impl Into<String>) -> Self {
         self.next = Some(style_id.into());
@@ -167,6 +348,20 @@ impl ParagraphStyle {
     }
 
     /// Sets paragraph properties for this style
+    ///
+    /// Generally it is more ergonomic to use
+    /// [`paragraph_properties_with`][Self::paragraph_properties_with]
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Alignment, ParagraphProperties, ParagraphStyle};
+    ///
+    /// let style = ParagraphStyle::new("Heading1").paragraph_properties(
+    ///     ParagraphProperties::new()
+    ///         .alignment(Alignment::Center)
+    /// );
+    /// ```
     #[must_use]
     pub fn paragraph_properties(mut self, properties: ParagraphProperties) -> Self {
         self.paragraph_properties = properties;
@@ -174,6 +369,20 @@ impl ParagraphStyle {
     }
 
     /// Sets run properties for this style
+    ///
+    /// Generally it is more ergonomic to use
+    /// [`run_properties_with`][Self::run_properties_with]
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{ParagraphStyle, RunProperties};
+    ///
+    /// let style = ParagraphStyle::new("Heading1").run_properties(
+    ///     RunProperties::new()
+    ///         .bold(true)
+    /// );
+    /// ```
     #[must_use]
     pub fn run_properties(mut self, properties: RunProperties) -> Self {
         self.run_properties = properties;
@@ -181,6 +390,17 @@ impl ParagraphStyle {
     }
 
     /// Sets paragraph properties for this style using a builder function
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Alignment, ParagraphStyle};
+    ///
+    /// let style = ParagraphStyle::new("Heading1").paragraph_properties_with(
+    ///     |props| props
+    ///         .alignment(Alignment::Center)
+    /// );
+    /// ```
     #[must_use]
     pub fn paragraph_properties_with<F>(self, func: F) -> Self
     where
@@ -190,6 +410,19 @@ impl ParagraphStyle {
     }
 
     /// Sets run properties for this style using a builder function
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{CharacterStyle, Color};
+    ///
+    /// let style = CharacterStyle::new("Heading1").run_properties_with(
+    ///     |props| props
+    ///         .bold(true)
+    ///         .italic(false)
+    ///         .color(Color::red())
+    /// );
+    /// ```
     #[must_use]
     pub fn run_properties_with<F>(self, func: F) -> Self
     where
@@ -202,6 +435,26 @@ impl ParagraphStyle {
 /// A character style
 ///
 /// Character styles contain run properties only.
+///
+/// # Examples
+///
+/// ## Manual construction
+/// ```
+/// use docx_basic::{CharacterStyle, Color, Docx};
+///
+/// let style = CharacterStyle::new("Heading1").run_properties_with(
+///     |props| props
+///         .bold(true)
+///         .italic(false)
+///         .color(Color::red())
+/// );
+///
+/// let doc = Docx::new()
+///     .character_style(style)
+///     .paragraph_with(|p| p.run_with(|r| r.style("Heading1")));
+///
+/// assert!(doc.validate().is_ok());
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CharacterStyle {
     pub(crate) id: String,
@@ -216,6 +469,14 @@ impl CharacterStyle {
     /// Style IDs are not validated at construction time. A future version
     /// of the library may cause invalid IDs to cause an error at build
     /// time.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::CharacterStyle;
+    ///
+    /// let style = CharacterStyle::new("Heading1");
+    /// ```
     #[must_use]
     pub fn new(id: impl Into<String>) -> Self {
         Self {
@@ -227,6 +488,16 @@ impl CharacterStyle {
     }
 
     /// Sets the human-readable style name
+    ///
+    /// If a name is not set, the style ID will be used as the name.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::CharacterStyle;
+    ///
+    /// let style = CharacterStyle::new("Heading1").name("Heading 1");
+    /// ```
     #[must_use]
     pub fn name(mut self, name: impl Into<String>) -> Self {
         self.name = Some(name.into());
@@ -236,6 +507,18 @@ impl CharacterStyle {
     /// Sets the base character style
     ///
     /// The referenced style is validated when the document is built or written.
+    /// See [`Docx::validate`][crate::Docx::validate].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Docx;
+    ///
+    /// let doc = Docx::new()
+    ///     .character_style_with("Heading", |style| style.name("Heading"))
+    ///     .character_style_with("Heading1", |style| style.name("Heading 1").based_on("Heading"));
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn based_on(mut self, style_id: impl Into<String>) -> Self {
         self.based_on = Some(style_id.into());
@@ -243,12 +526,39 @@ impl CharacterStyle {
     }
 
     /// Sets run properties for this style
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Docx, RunProperties};
+    ///
+    /// let doc = Docx::new()
+    ///     .character_style_with("Heading", |style| {
+    ///         style.run_properties(RunProperties::new().bold(true))
+    ///     });
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn run_properties(mut self, properties: RunProperties) -> Self {
         self.run_properties = properties;
         self
     }
 
+    /// Uses a function to set the run properties of this style
+    ///
+    /// Any existing run properties are discarded
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Docx;
+    ///
+    /// let doc = Docx::new()
+    ///     .character_style_with("Heading", |style| {
+    ///         style.run_properties_with(|props| props.bold(true))
+    ///     });
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn run_properties_with<F>(self, func: F) -> Self
     where

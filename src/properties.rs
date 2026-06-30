@@ -20,6 +20,33 @@ pub enum Alignment {
 ///
 /// Indents are represented semantically. Hanging and first-line indents are
 /// modelled directly rather than by using negative measurements.
+///
+/// Internally, indents are measured in twips (a twip is one twentieth of a point).
+/// For convenience, you can pass [`Mm`][`crate::Mm`] and [`Inches`][`crate::Inches`]
+/// units, which are converted to twips internally.
+///
+/// # Examples
+///
+/// ## Constructed directly
+/// ```
+/// use docx_basic::{Inches, Indent};
+///
+/// let indent = Indent::new().start(Inches(1.0)).end(Inches(0.5));
+/// ```
+/// ## Constructed from [`ParagraphProperties`][`crate::ParagraphProperties`]
+/// ```
+/// use docx_basic::{Docx, Inches};
+///
+/// let docx = Docx::new().paragraph_style_with("body", |style| {
+///     style.paragraph_properties_with(|props| {
+///         props.indent_with(|indent| {
+///             indent.start(Inches(1.0)).end(Inches(0.5))
+///         })
+///     })
+/// });
+/// assert!(docx.validate().is_ok());
+/// ```
+///
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Indent {
     pub(crate) start: Option<Twips>,
@@ -42,12 +69,28 @@ pub enum SpecialIndent {
 
 impl Indent {
     /// Creates an empty indentation definition
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Indent;
+    ///
+    /// let indent = Indent::new();
+    /// ```
     #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
 
     /// Sets the start indent
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Inches, Indent};
+    ///
+    /// let indent = Indent::new().start(Inches(1.0));
+    /// ```
     #[must_use]
     pub fn start(mut self, value: impl Into<Twips>) -> Self {
         self.start = Some(value.into());
@@ -55,6 +98,14 @@ impl Indent {
     }
 
     /// Sets the end indent
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Inches, Indent};
+    ///
+    /// let indent = Indent::new().end(Inches(1.0));
+    /// ```
     #[must_use]
     pub fn end(mut self, value: impl Into<Twips>) -> Self {
         self.end = Some(value.into());
@@ -62,6 +113,14 @@ impl Indent {
     }
 
     /// Sets a first-line indent
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Inches, Indent};
+    ///
+    /// let indent = Indent::new().first_line(Inches(1.0));
+    /// ```
     #[must_use]
     pub fn first_line(mut self, value: impl Into<Twips>) -> Self {
         self.special = Some(SpecialIndent::FirstLine(value.into()));
@@ -69,6 +128,14 @@ impl Indent {
     }
 
     /// Sets a hanging indent
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Inches, Indent};
+    ///
+    /// let indent = Indent::new().hanging(Inches(1.0));
+    /// ```
     #[must_use]
     pub fn hanging(mut self, value: impl Into<Twips>) -> Self {
         self.special = Some(SpecialIndent::Hanging(value.into()));
@@ -101,6 +168,14 @@ impl LineSpacing {
     /// Auto line spacing
     ///
     /// Default (i.e. single) line spacing
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::LineSpacing;
+    ///
+    /// let line_spacing = LineSpacing::auto();
+    /// ```
     #[must_use]
     pub const fn auto() -> Self {
         Self::Auto(240)
@@ -113,6 +188,14 @@ impl LineSpacing {
     /// # Panics
     ///
     /// Panics if `multiple` is `NaN`, infinite, negative, or too large.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::LineSpacing;
+    ///
+    /// let line_spacing = LineSpacing::multiple(1.5);
+    /// ```
     #[must_use]
     pub fn multiple(amount: f64) -> Self {
         assert!(amount.is_finite(), "line spacing multiple must be finite");
@@ -132,12 +215,15 @@ impl LineSpacing {
 
     /// Exact line spacing
     ///
-    /// Expressed in twips.
+    /// Expressed in twips, which can be converted from other units that implement
+    /// `Into<Twips>`.
     ///
     /// Example:
     ///
-    /// ```no_run
-    /// let line_spacing = docx_basic::LineSpacing::exact(docx_basic::Points(24.0));
+    /// ```
+    /// use docx_basic::{LineSpacing, Points};
+    ///
+    /// let line_spacing = LineSpacing::exact(Points(24.0));
     /// ```
     #[must_use]
     pub fn exact(amount: impl Into<Twips>) -> Self {
@@ -147,12 +233,30 @@ impl LineSpacing {
 
 impl Spacing {
     /// Creates an empty spacing definition
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Spacing;
+    ///
+    /// let spacing = Spacing::new();
+    /// ```
     #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
 
     /// Sets spacing before the paragraph
+    ///
+    /// The spacing is measured in [`Twips`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Points, Spacing};
+    ///
+    /// let spacing = Spacing::new().before(Points(12.0));
+    /// ```
     #[must_use]
     pub fn before(mut self, value: impl Into<Twips>) -> Self {
         self.before = Some(value.into());
@@ -160,6 +264,16 @@ impl Spacing {
     }
 
     /// Sets spacing after the paragraph
+    ///
+    /// The spacing is measured in [`Twips`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Points, Spacing};
+    ///
+    /// let spacing = Spacing::new().after(Points(12.0));
+    /// ```
     #[must_use]
     pub fn after(mut self, value: impl Into<Twips>) -> Self {
         self.after = Some(value.into());
@@ -168,7 +282,9 @@ impl Spacing {
 
     /// Sets line spacing
     ///
-    /// Examples:
+    /// The line spacing is measured in [`LineSpacing`].
+    ///
+    /// # Examples
     ///
     /// ```
     /// use docx_basic::{Points, LineSpacing, Spacing};
@@ -184,6 +300,23 @@ impl Spacing {
 }
 
 /// A tab stop
+///
+/// Any number of tab stops can be added to a [`Paragraph`][`crate::Paragraph`]
+/// using [`ParagraphProperties::tab_stop`][`crate::ParagraphProperties::tab_stop`].
+///
+/// A tab stop is defined by its position and kind (left, center, or right).
+///
+/// # Examples
+///
+/// ```
+/// use docx_basic::{Docx, Inches, TabStop};
+/// let tab_stop = TabStop::left(Inches(0.5));
+///
+/// let doc = Docx::new().paragraph_style_with("body", |style| {
+///     style.paragraph_properties_with(|props| props.tab_stop(tab_stop))
+/// });
+/// assert!(doc.validate().is_ok());
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TabStop {
     pub(crate) position: Twips,
@@ -205,6 +338,13 @@ pub enum TabStopKind {
 
 impl TabStop {
     /// Creates a left tab stop
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Inches, TabStop};
+    /// let tab_stop = TabStop::left(Inches(0.5));
+    /// ```
     pub fn left(position: impl Into<Twips>) -> Self {
         Self {
             position: position.into(),
@@ -213,6 +353,13 @@ impl TabStop {
     }
 
     /// Creates a centre tab stop
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Inches, TabStop};
+    /// let tab_stop = TabStop::center(Inches(0.5));
+    /// ```
     pub fn center(position: impl Into<Twips>) -> Self {
         Self {
             position: position.into(),
@@ -221,6 +368,13 @@ impl TabStop {
     }
 
     /// Creates a right tab stop
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Inches, TabStop};
+    /// let tab_stop = TabStop::right(Inches(0.5));
+    /// ```
     pub fn right(position: impl Into<Twips>) -> Self {
         Self {
             position: position.into(),
@@ -230,6 +384,29 @@ impl TabStop {
 }
 
 /// Paragraph-level properties used by paragraph styles
+///
+/// Paragraph properties apply to the whole paragraph. These will include properties such
+/// as alignment, indentation, spacing, tab stops, and other paragraph-level settings.
+///
+/// These will generally be created using
+/// [`ParagraphStyle::paragraph_properties_with`][crate::ParagraphStyle::paragraph_properties_with]
+/// but can also be constructed manually using [`ParagraphProperties::new`].
+///
+/// # Examples
+///
+/// ```
+/// use docx_basic::{Alignment, Docx};
+///
+/// let doc = Docx::new()
+///     .paragraph_style_with("heading", |style| {
+///         style.paragraph_properties_with(|props| { // props is a [`ParagraphProperties`] struct
+///             props
+///                 .alignment(Alignment::Justified)    // justify
+///                 .keep_next(true)                    // keep next paragraph on same page
+///         })
+///     });
+/// assert!(doc.validate().is_ok());
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ParagraphProperties {
     pub(crate) alignment: Option<Alignment>,
@@ -242,12 +419,32 @@ pub struct ParagraphProperties {
 
 impl ParagraphProperties {
     /// Creates an empty set of paragraph properties
+    ///
+    /// Generally you will use
+    /// [`ParagraphStyle::paragraph_properties_with`][crate::ParagraphStyle::paragraph_properties_with]
+    /// to create a [`ParagraphProperties`] struct.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::ParagraphProperties;
+    ///
+    /// let props = ParagraphProperties::new().keep_next(true);
+    /// ```
     #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
 
     /// Sets paragraph alignment
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::ParagraphProperties;
+    ///
+    /// let props = ParagraphProperties::new().alignment(docx_basic::Alignment::Center);
+    /// ```
     #[must_use]
     pub fn alignment(mut self, alignment: Alignment) -> Self {
         self.alignment = Some(alignment);
@@ -255,6 +452,16 @@ impl ParagraphProperties {
     }
 
     /// Sets paragraph indentation
+    ///
+    /// Generally you will want to use [`indent_with`][Self::indent_with] to set indentation.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Indent, ParagraphProperties};
+    ///
+    /// let props = ParagraphProperties::new().indent(Indent::new());
+    /// ```
     #[must_use]
     pub fn indent(mut self, indent: Indent) -> Self {
         self.indent = Some(indent);
@@ -262,6 +469,20 @@ impl ParagraphProperties {
     }
 
     /// Sets paragraph indentation using a builder function
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Docx, Inches, Indent, ParagraphProperties};
+    ///
+    /// let doc = Docx::new()
+    ///     .paragraph_style_with("h1", |style| {
+    ///         style.paragraph_properties_with(|props| {
+    ///             props.indent_with(|indent| indent.start(Inches(1.0)))
+    ///         })
+    ///     });
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn indent_with<F>(self, func: F) -> Self
     where
@@ -271,6 +492,23 @@ impl ParagraphProperties {
     }
 
     /// Sets paragraph spacing
+    ///
+    /// Generally you will want to use [`spacing_with`][Self::spacing_with]
+    /// to set paragraph spacing.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Docx, Points, Spacing};
+    ///
+    /// let doc = Docx::new()
+    ///     .paragraph_style_with("h1", |style| {
+    ///         style.paragraph_properties_with(|props| {
+    ///             props.spacing(Spacing::new().before(Points(12.0)))
+    ///         })
+    ///     });
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn spacing(mut self, spacing: Spacing) -> Self {
         self.spacing = Some(spacing);
@@ -278,6 +516,24 @@ impl ParagraphProperties {
     }
 
     /// Sets paragraph spacing using a builder function
+    ///
+    /// A new spacing struct is created and then passed to the function for modification.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Docx, Points};
+    ///
+    /// let doc = Docx::new()
+    ///     .paragraph_style_with("h1", |style| {
+    ///         style.paragraph_properties_with(|props| {
+    ///             props.spacing_with(|spacing| {
+    ///                 spacing.before(Points(12.0))
+    ///             })
+    ///         })
+    ///     });
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn spacing_with<F>(self, func: F) -> Self
     where
@@ -287,6 +543,20 @@ impl ParagraphProperties {
     }
 
     /// Adds a tab stop
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Docx, Points, TabStop};
+    ///
+    /// let doc = Docx::new()
+    ///     .paragraph_style_with("h1", |style| {
+    ///         style.paragraph_properties_with(|props| {
+    ///             props.tab_stop(TabStop::left(Points(12.0)))
+    ///         })
+    ///     });
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn tab_stop(mut self, tab: TabStop) -> Self {
         self.tabs.push(tab);
@@ -294,6 +564,20 @@ impl ParagraphProperties {
     }
 
     /// Sets whether this paragraph should be kept with the following paragraph
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Docx;
+    ///
+    /// let doc = Docx::new()
+    ///     .paragraph_style_with("h1", |style| {
+    ///         style.paragraph_properties_with(|props| {
+    ///             props.keep_next(true)
+    ///         })
+    ///     });
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn keep_next(mut self, value: bool) -> Self {
         self.keep_next = Some(value);
@@ -301,6 +585,20 @@ impl ParagraphProperties {
     }
 
     /// Sets whether paragraphs using this style should begin on a new page
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Docx;
+    ///
+    /// let doc = Docx::new()
+    ///     .paragraph_style_with("h1", |style| {
+    ///         style.paragraph_properties_with(|props| {
+    ///             props.page_break_before(true)
+    ///         })
+    ///     });
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn page_break_before(mut self, value: bool) -> Self {
         self.page_break_before = Some(value);
@@ -312,6 +610,24 @@ impl ParagraphProperties {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Color(String);
 
+/// Models an RGB color
+///
+/// Note that constructing a `Color` does not validate the input in v0.1. The value is emitted
+/// exactly as supplied.
+///
+/// # Examples
+///
+/// ```
+/// use docx_basic::{Color, Docx};
+///
+/// let doc = Docx::new()
+///     .paragraph_style_with("h1", |style| {
+///         style.run_properties_with(|props| {
+///             props.color(Color::rgb("555555")) // dark grey
+///         })
+///     });
+/// assert!(doc.validate().is_ok());
+/// ```
 impl Color {
     /// Creates a color from a six-character RGB hex string
     ///
@@ -319,24 +635,60 @@ impl Color {
     ///
     /// This method does not validate the string in v0.1. The value is emitted
     /// exactly as supplied.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Color;
+    ///
+    /// let color = Color::rgb("555555");
+    /// assert_eq!(color.as_str(), "555555");
+    /// ```
     #[must_use]
     pub fn rgb(value: impl Into<String>) -> Self {
         Self(value.into())
     }
 
     /// Black
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Color;
+    ///
+    /// let color = Color::black();
+    /// assert_eq!(color.as_str(), "000000");
+    /// ```
     #[must_use]
     pub fn black() -> Self {
         Self::rgb("000000")
     }
 
     /// Red
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Color;
+    ///
+    /// let color = Color::red();
+    /// assert_eq!(color.as_str(), "FF0000");
+    /// ```
     #[must_use]
     pub fn red() -> Self {
         Self::rgb("FF0000")
     }
 
     /// Get the color as a raw string value
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Color;
+    ///
+    /// let color = Color::rgb("FF0000");
+    /// assert_eq!(color.as_str(), "FF0000");
+    /// ```
     #[must_use]
     pub fn as_str(&self) -> &str {
         &self.0
@@ -344,6 +696,9 @@ impl Color {
 }
 
 /// Run-level properties used by paragraph and character styles
+///
+/// Run formatting can be applied to a [`Run`][crate::Run] or
+/// a [`Paragraph`][crate::Paragraph] to control its appearance.
 ///
 /// Boolean properties are tri-state:
 ///
@@ -353,6 +708,31 @@ impl Color {
 ///
 /// This matters when styles inherit from other styles. If a style is `None`,
 /// its properties are inherited from parent styles. `Some` values will override.
+///
+/// # Examples
+///
+/// ## Constructing manually
+/// ```
+/// use docx_basic::{Color, RunProperties};
+///
+/// let props = RunProperties::new().bold(true).color(Color::red());
+/// // The run will be bold and red, with other properties inherited from parent styles
+/// ```
+///
+/// ## Constructing from a [`CharacterStyle`][crate::CharacterStyle]
+/// ```
+/// use docx_basic::{Docx, Color};
+///
+/// let doc = Docx::new()
+///     .character_style_with("emphasis", |style| {
+///         style.run_properties_with(|props| {
+///             props.bold(true).color(Color::red())
+///             // The run will be bold and red, with other properties inherited from parent styles
+///         })
+///     });
+///
+/// assert!(doc.validate().is_ok());
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct RunProperties {
     pub(crate) bold: Option<bool>,
@@ -364,12 +744,28 @@ pub struct RunProperties {
 
 impl RunProperties {
     /// Creates an empty set of run properties
+    ///
+    /// By default, no parent styles are overriden.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::RunProperties;
+    /// let props = RunProperties::new();
+    /// ```
     #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
 
     /// Sets bold on or off
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::RunProperties;
+    /// let props = RunProperties::new().bold(true);
+    /// ```
     #[must_use]
     pub fn bold(mut self, value: bool) -> Self {
         self.bold = Some(value);
@@ -377,6 +773,13 @@ impl RunProperties {
     }
 
     /// Sets italic on or off
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::RunProperties;
+    /// let props = RunProperties::new().italic(true);
+    /// ```
     #[must_use]
     pub fn italic(mut self, value: bool) -> Self {
         self.italic = Some(value);
@@ -384,6 +787,13 @@ impl RunProperties {
     }
 
     /// Sets the run color
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Color, RunProperties};
+    /// let props = RunProperties::new().color(Color::red());
+    /// ```
     #[must_use]
     pub fn color(mut self, color: Color) -> Self {
         self.color = Some(color);
@@ -391,6 +801,18 @@ impl RunProperties {
     }
 
     /// Sets the font size
+    ///
+    /// Font sizes are set in half-points, but it is normally convenient
+    /// to use the [`Points`][crate::Points] type instead. Note that, because
+    /// the underlying value is stored in half-points, values are rounded to
+    /// the nearest half-point.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Points, RunProperties};
+    /// let props = RunProperties::new().size(Points(12.5));
+    /// ```
     #[must_use]
     pub fn size(mut self, size: impl Into<HalfPoints>) -> Self {
         self.size = Some(size.into());
@@ -398,6 +820,13 @@ impl RunProperties {
     }
 
     /// Sets the run font
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Points, RunProperties};
+    /// let props = RunProperties::new().font("Arial");
+    /// ```
     #[must_use]
     pub fn font(mut self, font: impl Into<String>) -> Self {
         self.font = Some(font.into());

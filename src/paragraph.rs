@@ -7,6 +7,23 @@ use xml::writer::{EventWriter, XmlEvent};
 /// Paragraphs contain runs. A paragraph may reference a paragraph style by ID.
 /// Direct visual formatting is intentionally not exposed on paragraphs; define
 /// formatting through [`ParagraphStyle`](crate::ParagraphStyle).
+///
+/// Rather than constructing paragraphs directly, use [`crate::Docx::paragraph_with`] to
+/// create paragraphs with a closure and add them to the document automatically.
+///
+/// # Examples
+///
+/// ```
+/// use docx_basic::Docx;
+///
+/// let doc = Docx::new().paragraph_with(|para| {
+///     // para is a Paragraph object
+///     para.push_text("Hello").run_with(|run| {
+///         run.line_break().tab().push_text("World!")
+///     })
+/// });
+/// assert!(doc.validate().is_ok());
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Paragraph {
     /// The ID of the paragraph's style
@@ -19,6 +36,17 @@ pub struct Paragraph {
 
 impl Paragraph {
     /// Creates an empty paragraph
+    ///
+    /// Generally you should use [`crate::Docx::paragraph_with`] to create paragraphs with a closure.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Docx, Paragraph};
+    ///
+    /// let doc = Docx::new().paragraph(Paragraph::new().push_text("Hello"));
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn new() -> Self {
         Self {
@@ -29,14 +57,37 @@ impl Paragraph {
     }
 
     /// Creates a paragraph containing one text run
+    ///
+    /// This is a convenience method for creating a paragraph with a single text run.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Docx, Paragraph};
+    ///
+    /// let doc = Docx::new().paragraph(Paragraph::text("Hello"));
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn text(text: impl Into<String>) -> Self {
         Self::new().run(Run::text(text))
     }
 
-    /// Sets the [`ParagraphStyle`](crate::ParagraphStyle) ID
+    /// Sets the paragraph's [`ParagraphStyle`](crate::ParagraphStyle) ID
     ///
-    /// The style ID is validated when the document is built or written.
+    /// The style ID is validated when the document is built or written. If it does
+    /// not match a valid style ID, the document will fail validation.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Docx, Paragraph, ParagraphStyle};
+    ///
+    /// let doc = Docx::new()
+    ///     .paragraph_style(ParagraphStyle::new("Heading1"))
+    ///     .paragraph_with(|para| para.style("Heading1"));
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn style(mut self, style: impl Into<String>) -> Self {
         self.style = Some(style.into());
@@ -44,6 +95,18 @@ impl Paragraph {
     }
 
     /// Adds a run to this paragraph
+    ///
+    /// Generally you should use [`Self::run_with`] instead.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Docx, Run};
+    ///
+    /// let doc = Docx::new()
+    ///     .paragraph_with(|para| para.run(Run::text("Hello, world")));
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn run(mut self, run: impl Into<Run>) -> Self {
         self.runs.push(run.into());
@@ -51,6 +114,16 @@ impl Paragraph {
     }
 
     /// Adds a text run to this paragraph
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Docx;
+    ///
+    /// let doc = Docx::new()
+    ///     .paragraph_with(|para| para.push_text("Hello, world"));
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn push_text(self, text: impl Into<String>) -> Self {
         self.run(Run::text(text))
@@ -58,7 +131,17 @@ impl Paragraph {
 
     /// Causes this paragraph to begin on a new page
     ///
-    /// This emits `w:pageBreakBefore` in the paragraph properties.
+    /// This emits `w:pageBreakBefore` in the WordprocessingML paragraph properties.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Docx;
+    ///
+    /// let doc = Docx::new()
+    ///     .paragraph_with(|para| para.page_break_before());
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn page_break_before(mut self) -> Self {
         self.page_break_before = true;
@@ -67,12 +150,20 @@ impl Paragraph {
 
     /// Adds a run to this paragraph using a builder function
     ///
+    /// An empty run is created and passed to the builder function, which can then be modified.
+    ///
     /// # Examples
     ///
     /// ```
-    /// use docx_basic::Paragraph;
+    /// use docx_basic::Docx;
     ///
-    /// let paragraph = Paragraph::new().run_with(|run| run.push_text("Hello, World!"));
+    /// let doc = Docx::new()
+    ///     .paragraph_with(|para| {
+    ///         para.run_with(|run| { // run is the newly created Run
+    ///             run.push_text("Hello, World!")
+    ///         })
+    ///     });
+    /// assert!(doc.validate().is_ok());
     /// ```
     #[must_use]
     pub fn run_with<F>(self, func: F) -> Self

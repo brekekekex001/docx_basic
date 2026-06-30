@@ -27,6 +27,15 @@ pub struct Docx {
 impl Docx {
     /// Creates an empty document with default styles, default metadata, and
     /// default section properties
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Docx;
+    ///
+    /// let doc = Docx::new();
+    /// assert!(doc.validate().is_ok()); // an  empty document passes validation
+    /// ```
     #[must_use]
     pub fn new() -> Self {
         Self {
@@ -38,6 +47,15 @@ impl Docx {
     }
 
     /// Sets the document title
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Docx;
+    ///
+    /// let doc = Docx::new().title("My Document");
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn title(mut self, title: impl Into<String>) -> Self {
         self.metadata.title = title.into();
@@ -45,6 +63,15 @@ impl Docx {
     }
 
     /// Sets the document creator
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Docx;
+    ///
+    /// let doc = Docx::new().creator("John Doe");
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn creator(mut self, creator: impl Into<String>) -> Self {
         self.metadata.creator = creator.into();
@@ -52,6 +79,15 @@ impl Docx {
     }
 
     /// Replaces the document style collection
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Docx, StyleCollection};
+    ///
+    /// let doc = Docx::new().styles(StyleCollection::new());
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn styles(mut self, styles: StyleCollection) -> Self {
         self.styles = styles;
@@ -61,6 +97,15 @@ impl Docx {
     /// Replaces the document style collection with an empty one
     ///
     /// Any existing styles are discarded.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Docx;
+    ///
+    /// let doc = Docx::new().without_default_styles();
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn without_default_styles(mut self) -> Self {
         self.styles = StyleCollection::empty();
@@ -68,6 +113,20 @@ impl Docx {
     }
 
     /// Adds a paragraph style to the document style collection
+    ///
+    /// Generally you should prefer [`Docx::paragraph_style_with`] over this method.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Docx, ParagraphStyle};
+    ///
+    /// let doc = Docx::new()
+    ///     .paragraph_style(ParagraphStyle::new("my_style"))
+    ///     .paragraph_with(|para| para.style("my_style"));
+    ///
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn paragraph_style(mut self, style: ParagraphStyle) -> Self {
         self.styles = self.styles.paragraph_style(style);
@@ -75,6 +134,21 @@ impl Docx {
     }
 
     /// Adds a paragraph style to the document style collection using a builder function
+    ///
+    /// A new [`ParagraphStyle`] is created using the provided `id`. It is then passed to
+    /// the provided `func` to allow customization before being added to the style collection.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Docx;
+    ///
+    /// let doc = Docx::new()
+    ///     .paragraph_style_with("my_style", |style| style.name("My Style"))
+    ///     .paragraph_with(|para| para.style("my_style"));
+    ///
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn paragraph_style_with<F>(self, id: impl Into<String>, func: F) -> Self
     where
@@ -84,6 +158,20 @@ impl Docx {
     }
 
     /// Adds a character style to the document style collection
+    ///
+    /// Generally you should prefer [`Docx::character_style_with`] over this method.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Docx, CharacterStyle};
+    ///
+    /// let doc = Docx::new()
+    ///     .character_style(CharacterStyle::new("my_style"))
+    ///     .paragraph_with(|para| para.run_with(|run| run.style("my_style")));
+    ///
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn character_style(mut self, style: CharacterStyle) -> Self {
         self.styles = self.styles.character_style(style);
@@ -91,6 +179,21 @@ impl Docx {
     }
 
     /// Adds a character style to the document style collection using a builder function
+    ///
+    /// A new [`CharacterStyle`] is created using the provided `id`. It is then passed to
+    /// the provided `func` to allow customization before being added to the style collection.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Docx;
+    ///
+    /// let doc = Docx::new()
+    ///     .character_style_with("my_style", |style| style.name("My Style"))
+    ///     .paragraph_with(|para| para.run_with(|run| run.style("my_style")));
+    ///
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn character_style_with<F>(self, id: impl Into<String>, func: F) -> Self
     where
@@ -100,6 +203,17 @@ impl Docx {
     }
 
     /// Sets section properties
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Docx, SectionProperties};
+    ///
+    /// let doc = Docx::new()
+    ///     .section(SectionProperties::new());
+    ///
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn section(mut self, section: SectionProperties) -> Self {
         self.section = section;
@@ -107,6 +221,19 @@ impl Docx {
     }
 
     /// Adds a block to the document
+    ///
+    /// Currently only [`Paragraph`] blocks are supported.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::{Docx, Paragraph};
+    ///
+    /// let doc = Docx::new()
+    ///     .block(Paragraph::new());
+    ///
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn block(mut self, block: impl Into<Block>) -> Self {
         self.blocks.push(block.into());
@@ -114,6 +241,32 @@ impl Docx {
     }
 
     /// Adds a paragraph to the document
+    ///
+    /// Generally you should prefer [`Docx::paragraph_with`] over this method.
+    ///
+    /// Note that any type that implements `Into<Paragraph>` may be passed to this
+    /// method. This includes strings and string slices, which will be converted to
+    /// an unstyled [`Paragraph`] containing the text.
+    ///
+    /// # Examples
+    ///
+    /// ## Using a [`Paragraph`] instance
+    /// ```
+    /// use docx_basic::{Docx, Paragraph};
+    ///
+    /// let doc = Docx::new()
+    ///     .paragraph(Paragraph::new());
+    /// assert!(doc.validate().is_ok());
+    /// ```
+    ///
+    /// ## Using a string slice
+    /// ```
+    /// use docx_basic::Docx;
+    ///
+    /// let doc = Docx::new()
+    ///     .paragraph("Hello world");
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn paragraph(mut self, paragraph: impl Into<Paragraph>) -> Self {
         self.blocks.push(Block::Paragraph(paragraph.into()));
@@ -121,6 +274,20 @@ impl Docx {
     }
 
     /// Adds a paragraph to the document using a callback function
+    ///
+    /// A new [`Paragraph`] is created and passed to the callback function for modification
+    /// before it is added to the document.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Docx;
+    ///
+    /// let doc = Docx::new()
+    ///     .paragraph_with(|p| p.push_text("Hello world"));
+    ///
+    /// assert!(doc.validate().is_ok());
+    /// ```
     #[must_use]
     pub fn paragraph_with<F>(self, func: F) -> Self
     where
@@ -137,6 +304,41 @@ impl Docx {
     /// # Errors
     ///
     /// If the document is invalid, this will return [`crate::DocxError`].
+    ///
+    /// # Examples
+    ///
+    /// ## Empty document
+    /// ```
+    /// use docx_basic::Docx;
+    ///
+    /// let doc = Docx::new();
+    /// assert!(doc.validate().is_ok());
+    /// ```
+    ///
+    /// ## Successful validation with valid styling
+    /// ```
+    /// use docx_basic::{Alignment, Docx};
+    ///
+    /// let doc = Docx::new()
+    ///     .paragraph_style_with("h1", |style| {
+    ///         style.paragraph_properties_with(|props| {
+    ///             props.alignment(Alignment::Center)
+    ///         })
+    ///     })
+    ///     .paragraph_with(|para| para.style("h1").push_text("Hello, World!"));
+    /// assert!(doc.validate().is_ok());
+    /// ```
+    ///
+    /// ## Invalid document
+    /// ```
+    /// use docx_basic::{Docx, DocxError};
+    ///
+    /// let doc = Docx::new().paragraph_with(|para| {
+    ///     para.style("h1") // this style does not exist
+    /// });
+    /// assert!(doc.validate().is_err());
+    /// assert!(matches!(doc.validate(), Err(DocxError::UndeclaredParagraphStyle(_))));
+    /// ```
     pub fn validate(&self) -> Result<()> {
         self.validate_styles()
     }
@@ -144,6 +346,7 @@ impl Docx {
     // todo:
     // * detect duplicate styles
     // * validate colors
+    // * validate ids
     fn validate_styles(&self) -> Result<()> {
         for style in &self.styles.paragraph_styles {
             if let Some(base) = &style.based_on
@@ -192,6 +395,9 @@ impl Docx {
 }
 
 impl Default for Docx {
+    /// Creates a new [`Docx`] instance with default settings.
+    ///
+    /// This is equivalent to calling [`Docx::new()`].
     fn default() -> Self {
         Self::new()
     }

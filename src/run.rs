@@ -5,7 +5,7 @@ use xml::writer::{EventWriter, XmlEvent};
 /// A run of inline content inside a paragraph
 ///
 /// Runs may contain text, tabs, and line breaks. Runs may also reference a
-/// character style by ID.
+/// character style by ID. A paragraph may contain any number of runs.
 ///
 /// Direct visual formatting is intentionally not exposed on runs. Define
 /// formatting through [`CharacterStyle`](crate::CharacterStyle) instead.
@@ -34,6 +34,16 @@ pub enum RunChild {
 
 impl Run {
     /// Creates an empty run
+    ///
+    /// You will normally want to use [`Run::text`] or [`Run::text_with_breaks`] instead,
+    /// or construct a run with [`Paragraph::run_with`][crate::Paragraph::run_with].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Run;
+    /// let run = Run::new();
+    /// ```
     #[must_use]
     pub fn new() -> Self {
         Self {
@@ -43,12 +53,26 @@ impl Run {
     }
 
     /// Creates a run containing one text node
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Run;
+    /// let run = Run::text("Hello, world!");
+    /// ```
     #[must_use]
     pub fn text(text: impl Into<String>) -> Self {
         Self::new().push_text(text)
     }
 
     /// Creates a run, preserving line breaks
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Run;
+    /// let run = Run::text_with_breaks("Hello,\nworld!");
+    /// ```
     #[must_use]
     pub fn text_with_breaks(text: &str) -> Self {
         run_from_text(text)
@@ -57,6 +81,16 @@ impl Run {
     /// Sets the character style ID for this run
     ///
     /// The style ID is validated when the document is built or written.
+    ///
+    /// See [`Docx::validate`][`crate::Docx::validate`] for more information
+    /// on validation.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Run;
+    /// let run = Run::text("Hello, world!").style("Heading1");
+    /// ```
     #[must_use]
     pub fn style(mut self, style: impl Into<String>) -> Self {
         self.style = Some(style.into());
@@ -64,13 +98,27 @@ impl Run {
     }
 
     /// Appends text to this run
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Run;
+    /// let run = Run::text("Hello, world!").push_text("Goodbye, world!");
+    /// ```
     #[must_use]
     pub fn push_text(mut self, text: impl Into<String>) -> Self {
         self.children.push(RunChild::Text(text.into()));
         self
     }
 
-    /// Appends a tab to this run.
+    /// Appends a tab to this run
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Run;
+    /// let run = Run::text("Hello, world!").tab();
+    /// ```
     #[must_use]
     pub fn tab(mut self) -> Self {
         self.children.push(RunChild::Tab);
@@ -78,6 +126,13 @@ impl Run {
     }
 
     /// Appends a line break to this run
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Run;
+    /// let run = Run::text("Hello, world!").line_break();
+    /// ```
     #[must_use]
     pub fn line_break(mut self) -> Self {
         self.children.push(RunChild::Break);
