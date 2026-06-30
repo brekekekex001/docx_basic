@@ -137,9 +137,6 @@ impl StyleCollection {
     ///
     /// Existing default properties are discarded and replaced.
     ///
-    /// Generally you will prefer to use [`default_paragraph_properties_with`][Self::default_paragraph_properties_with]
-    /// instead.
-    ///
     /// # Examples
     ///
     /// ```

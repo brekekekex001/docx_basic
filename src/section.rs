@@ -275,7 +275,7 @@ impl Default for PageMargins {
 ///
 /// let doc = Docx::new().section(SectionProperties::default().page_size(PageSize::a4()));
 /// assert!(doc.validate().is_ok());
-/// ````
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct SectionProperties {
     pub(crate) page_size: PageSize,

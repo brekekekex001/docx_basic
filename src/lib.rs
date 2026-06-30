@@ -61,9 +61,9 @@
 //! The public API uses strongly typed measurement units such as [`Mm`],
 //! [`Inches`], [`Points`], [`Twips`], and [`HalfPoints`].
 //!
-//! Conversions into native WordprocessingML units are infallible and use
-//! [`From`] / [`Into`]. Values that are not meaningful document measurements,
-//! such as `NaN` or infinity, are allowed to panic during conversion.
+//! Conversions into native WordprocessingML units use [`From`] / [`Into`].
+//! Values that are not meaningful document measurements, such as `NaN`
+//! or infinity, are allowed to panic during conversion.
 
 mod document;
 mod docx;

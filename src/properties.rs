@@ -697,8 +697,8 @@ impl Color {
 
 /// Run-level properties used by paragraph and character styles
 ///
-/// Run formatting can be applied to a [`Run`][crate::Run] or
-/// a [`Paragraph`][crate::Paragraph] to control its appearance.
+/// Run formatting can be applied to a [`CharacterStyle`][crate::CharacterStyle] or
+/// a [`ParagraphStyle`][crate::ParagraphStyle] to control its appearance.
 ///
 /// Boolean properties are tri-state:
 ///
@@ -824,7 +824,7 @@ impl RunProperties {
     /// # Examples
     ///
     /// ```
-    /// use docx_basic::{Points, RunProperties};
+    /// use docx_basic::RunProperties;
     /// let props = RunProperties::new().font("Arial");
     /// ```
     #[must_use]
