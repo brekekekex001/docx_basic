@@ -16,6 +16,16 @@ fn generated_minimal_paragraph() {
 }
 
 #[test]
+fn generated_empty_document() {
+    let docx = docx_basic::Docx::new();
+
+    let document = docx_part(&docx, "word/document.xml");
+
+    assert!(document.contains("<w:body>"));
+    assert!(document.contains("<w:p />"));
+}
+
+#[test]
 fn generated_styled_paragraph() {
     let docx = docx_basic::Docx::new()
         .paragraph_style_with("h1", |style| {
