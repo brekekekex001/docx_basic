@@ -139,6 +139,14 @@ pub mod test {
     }
 
     #[test]
+    fn empty_docx_writes_empty_paragraph() {
+        let xml = Docx::new().document_xml().unwrap();
+
+        assert!(xml.contains("<w:p"));
+        assert!(!xml.contains("<w:t"));
+    }
+
+    #[test]
     fn new_docx_has_empty_title_and_creator() {
         let doc = Docx::new();
 
