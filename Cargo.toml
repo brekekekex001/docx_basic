@@ -1,0 +1,19 @@
+[package]
+name = "docx_basic"
+version = "0.1.0"
+edition = "2024"
+description = "A minimal, style-first DOCX generation library"
+license = "MIT"
+keywords = ["docx", "word", "office", "ooxml", "wml"]
+categories = ["encoding", "text-processing"]
+readme = "README.md"
+
+[dependencies]
+jiff = "0.2"
+thiserror = "2.0"
+xml = "1.3"
+zip = "8.6"
+
+[dev-dependencies]
+pretty_assertions = "1.4"
+tempfile = "3.27"
