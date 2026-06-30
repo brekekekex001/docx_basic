@@ -55,6 +55,43 @@ fn allows_normal() {
 }
 
 #[test]
+fn fails_on_duplicate_paragraph_style_id() {
+    let docx = Docx::new()
+        .without_default_styles()
+        .paragraph_style_with("body", |style| style.name("Body"))
+        .paragraph_style_with("body", |style| style.name("Body copy"));
+
+    assert!(matches!(
+        docx.validate(),
+        Err(docx_basic::DocxError::DuplicateParagraphStyleId(style)) if style == "body"
+    ));
+}
+
+#[test]
+fn fails_on_duplicate_character_style_id() {
+    let docx = Docx::new()
+        .character_style_with("em", |style| style.name("Emphasis"))
+        .character_style_with("em", |style| style.name("Emphasis copy"));
+
+    assert!(matches!(
+        docx.validate(),
+        Err(docx_basic::DocxError::DuplicateCharacterStyleId(style)) if style == "em"
+    ));
+}
+
+#[test]
+fn fails_when_paragraph_and_character_styles_share_id() {
+    let docx = Docx::new()
+        .paragraph_style_with("em", |style| style.name("Emphasis paragraph"))
+        .character_style_with("em", |style| style.name("Emphasis character"));
+
+    assert!(matches!(
+        docx.validate(),
+        Err(docx_basic::DocxError::DuplicateStyleId(style)) if style == "em"
+    ));
+}
+
+#[test]
 fn fails_on_no_default_styles_normal() {
     let docx = Docx::new()
         .without_default_styles()

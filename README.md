@@ -251,6 +251,8 @@ fn main() -> docx_basic::Result<()> {
 
 Most construction methods are infallible. Validation happens when calling `validate`, `write_file`, or `write_writer`.
 
+Style IDs must be unique. Two paragraph styles cannot share an ID, two character styles cannot share an ID, and a paragraph style and character style cannot share the same ID.
+
 For example, this document fails because it references a paragraph style that was never declared:
 
 ```rust

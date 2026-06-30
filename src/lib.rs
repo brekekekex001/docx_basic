@@ -38,8 +38,9 @@
 //! # Validation
 //!
 //! Construction is generally infallible. Validation happens when a document is
-//! built or written. In particular, style references are checked at write time
-//! and missing styles will cause validation and building to fail.
+//! built or written. In particular, style references are checked at write time,
+//! style IDs must be unique across paragraph and character styles, and missing
+//! or duplicate styles will cause validation and building to fail.
 //!
 //! ```no_run
 //! # use docx_basic::*;

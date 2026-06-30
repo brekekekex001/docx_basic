@@ -40,6 +40,18 @@ pub enum DocxError {
     #[error("undeclared next paragraph style: {0}")]
     UndeclaredNextParagraphStyle(String),
 
+    /// More than one paragraph style declares the same style ID
+    #[error("duplicate paragraph style ID: {0}")]
+    DuplicateParagraphStyleId(String),
+
+    /// More than one character style declares the same style ID
+    #[error("duplicate character style ID: {0}")]
+    DuplicateCharacterStyleId(String),
+
+    /// A paragraph style and a character style declare the same style ID
+    #[error("style ID is used by both a paragraph style and a character style: {0}")]
+    DuplicateStyleId(String),
+
     /// The document is structurally invalid
     #[error("invalid document: {0}")]
     InvalidDocument(String),

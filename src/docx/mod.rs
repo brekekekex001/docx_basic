@@ -9,6 +9,7 @@ use crate::{
     StyleCollection,
 };
 use metadata::Metadata;
+use std::collections::HashSet;
 
 /// A DOCX document
 ///
@@ -346,10 +347,11 @@ impl Docx {
     }
 
     // todo:
-    // * detect duplicate styles
     // * validate colors
     // * validate ids
     fn validate_styles(&self) -> Result<()> {
+        self.validate_style_ids_are_unique()?;
+
         for style in &self.styles.paragraph_styles {
             if let Some(base) = &style.based_on
                 && !self.styles.has_paragraph_style(base)
@@ -389,6 +391,30 @@ impl Docx {
                         }
                     }
                 }
+            }
+        }
+
+        Ok(())
+    }
+
+    fn validate_style_ids_are_unique(&self) -> Result<()> {
+        let mut paragraph_ids = HashSet::new();
+
+        for style in &self.styles.paragraph_styles {
+            if !paragraph_ids.insert(style.id.as_str()) {
+                return Err(DocxError::DuplicateParagraphStyleId(style.id.clone()));
+            }
+        }
+
+        let mut character_ids = HashSet::new();
+
+        for style in &self.styles.character_styles {
+            if !character_ids.insert(style.id.as_str()) {
+                return Err(DocxError::DuplicateCharacterStyleId(style.id.clone()));
+            }
+
+            if paragraph_ids.contains(style.id.as_str()) {
+                return Err(DocxError::DuplicateStyleId(style.id.clone()));
             }
         }
 
