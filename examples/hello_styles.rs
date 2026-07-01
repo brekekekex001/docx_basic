@@ -11,6 +11,7 @@ fn main() -> docx_basic::Result<()> {
         .section(
             SectionProperties::new().page_margins(PageMargins::all(Inches(0.5)).top(Inches(1.5))),
         )
+        .without_default_styles()
         .paragraph_style_with("Normal", |style| {
             style
                 .name("Normal")
@@ -59,7 +60,7 @@ fn main() -> docx_basic::Result<()> {
                         .line_break()
                         .push_text("simple docx generator")
                 })
-                .run("Content\n\nMore content\n")
+                .push_text_with_breaks("Content\n\nMore content\n")
         })
         .write_file("target/docx-basic-output/hello_styles.docx")?;
 

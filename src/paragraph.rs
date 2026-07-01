@@ -129,6 +129,24 @@ impl Paragraph {
         self.run(Run::text(text))
     }
 
+    /// Adds a text run to this paragraph with line breaks
+    ///
+    /// Line breaks are inserted at `\n` characters in the text. Trailing line breaks are removed.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use docx_basic::Docx;
+    ///
+    /// let doc = Docx::new()
+    ///     .paragraph_with(|para| para.push_text_with_breaks("Hello,\nworld"));
+    /// assert!(doc.validate().is_ok());
+    /// ```
+    #[must_use]
+    pub fn push_text_with_breaks(self, text: impl AsRef<str>) -> Self {
+        self.run(Run::text_with_breaks(text.as_ref()))
+    }
+
     /// Causes this paragraph to begin on a new page
     ///
     /// This emits `w:pageBreakBefore` in the WordprocessingML paragraph properties.
@@ -288,5 +306,26 @@ mod test {
         let xml = write_to_string(&paragraph).unwrap();
 
         assert!(xml.contains("<w:pageBreakBefore"));
+    }
+
+    #[test]
+    fn writes_paragraph_with_text_with_breaks() {
+        let paragraph = Paragraph::new().push_text_with_breaks("Hello\nWorld");
+
+        let xml = write_to_string(&paragraph).unwrap();
+
+        assert!(xml.contains("<w:t>Hello</w:t>"));
+        assert!(xml.contains("<w:br />"));
+        assert!(xml.contains("<w:t>World</w:t>"));
+    }
+
+    #[test]
+    fn writes_paragraph_with_text_with_trailing_break() {
+        let paragraph = Paragraph::new().push_text_with_breaks("Hello World\n");
+
+        let xml = write_to_string(&paragraph).unwrap();
+
+        assert!(xml.contains("<w:t>Hello World</w:t>"));
+        assert!(!xml.contains("<w:br />"));
     }
 }

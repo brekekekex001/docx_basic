@@ -82,6 +82,16 @@ fn converts_line_break_to_break() {
 }
 
 #[test]
+fn converts_line_break_to_break_directly() {
+    let docx =
+        docx_basic::Docx::new().paragraph_with(|para| para.push_text_with_breaks("Hello\nworld"));
+
+    let document = docx_part(&docx, "word/document.xml");
+
+    assert!(document.contains("<w:t>Hello</w:t><w:br /><w:t>world</w:t>"));
+}
+
+#[test]
 fn generates_section_with_margins() {
     let docx = docx_basic::Docx::new().section(
         docx_basic::SectionProperties::new()
