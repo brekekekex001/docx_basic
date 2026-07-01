@@ -66,7 +66,7 @@
 //! Values that are not meaningful document measurements, such as `NaN`
 //! or infinity, will panic during conversion.
 
-mod document;
+mod block;
 mod docx;
 mod error;
 mod paragraph;
@@ -77,7 +77,7 @@ mod styles;
 mod units;
 mod xml_writer;
 
-pub use crate::document::Block;
+pub use crate::block::Block;
 pub use crate::docx::Docx;
 pub use crate::error::{DocxError, Result};
 pub use crate::paragraph::Paragraph;
